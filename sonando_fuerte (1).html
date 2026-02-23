@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sonando Fuerte | Buscando Tu Mejor Versión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #F7931E;
+      --orange-dark: #d97a10;
+      --orange-light: #ffa84a;
+      --black: #0f0f0f;
+      --dark: #1a1a1a;
+      --mid: #2a2a2a;
+      --light-bg: #f5f0ea;
+      --white: #fefefe;
+      --gray: #888;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ===== NOISE TEXTURE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(247,147,30,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(247,147,30,0.08) 0%, transparent 60%),
+        var(--black);
+    }
+
+    /* Soundwave animated lines */
+    .hero-waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 2rem;
+      opacity: 0.25;
+    }
+
+    .wave-bar {
+      width: 4px;
+      background: var(--orange);
+      border-radius: 2px;
+      animation: waveAnim 1.4s ease-in-out infinite;
+    }
+
+    @keyframes waveAnim {
+      0%, 100% { transform: scaleY(0.2); }
+      50% { transform: scaleY(1); }
+    }
+
+    .hero-logo {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 60px rgba(247,147,30,0.4), 0 0 120px rgba(247,147,30,0.15);
+      animation: logoGlow 3s ease-in-out infinite;
+    }
+    .hero-logo img {
+  width: 85%;        /* ← no 100%, para que se vea el borde blanco del círculo */
+  height: 85%;
+  object-fit: contain;   /* contain en vez de cover, respeta la forma del logo */
+  object-position: center;
+}
+
+    @keyframes logoGlow {
+      0%, 100% { box-shadow: 0 0 60px rgba(247,147,30,0.4), 0 0 120px rgba(247,147,30,0.15); }
+      50% { box-shadow: 0 0 80px rgba(247,147,30,0.6), 0 0 160px rgba(247,147,30,0.25); }
+    }
+
+    .hero-logo svg { width: 90px; }
+
+    .hero-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.9;
+      color: var(--white);
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title span { color: var(--orange); }
+
+    .hero-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: rgba(255,255,255,0.65);
+      margin-top: 1.2rem;
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 3rem;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--orange);
+      color: var(--black);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      border-radius: 0;
+      text-decoration: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Visit Counter */
+    .visit-counter {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.5rem;
+      z-index: 1000;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid rgba(247,147,30,0.3);
+      padding: 0.5rem 1rem;
+      backdrop-filter: blur(10px);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+
+    .visit-counter span { color: var(--white); font-weight: 500; }
+
+    /* ===== SECTION BASE ===== */
+    section { padding: 6rem 1.5rem; }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+    .container-narrow { max-width: 780px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1;
+      margin-bottom: 2rem;
+    }
+
+    /* ===== ABOUT / STORY ===== */
+    .about { background: var(--dark); }
+
+    .about-grid {
+    display: flex;
+    justify-content: center;
+  }
+
+    .about-text p {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 1.2rem;
+      max-width: 700px;   /* ← AGREGA ESTA LÍNEA */
+    }
+
+    .about-text p strong { color: var(--orange); font-weight: 500; }
+
+    .about-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--mid);
+      border-left: 3px solid var(--orange);
+      padding: 1.5rem;
+    }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    /* ===== QUOTE BAND ===== */
+    .quote-band {
+      background: var(--orange);
+      padding: 4rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-band::before {
+      content: '❝';
+      position: absolute;
+      font-size: 20rem;
+      top: -4rem;
+      left: -2rem;
+      opacity: 0.07;
+      font-family: serif;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    .quote-band blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: var(--black);
+      max-width: 850px;
+      margin: 0 auto;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    /* ===== VIDEO ===== */
+    .video-section { background: var(--black); }
+
+    .video-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .video-frame {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 9/16;
+      border: 2px solid rgba(247,147,30,0.3);
+      overflow: hidden;
+      position: relative;
+      background: var(--mid);
+    }
+
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* ===== AUDIO PLAYER ===== */
+    .audio-section { background: var(--dark); }
+
+    .audio-player-wrap {
+  background: #ffffff;        /* ← fondo BLANCO para que los controles oscuros del navegador contrasten */
+  border: 1px solid rgba(247,147,30,0.2);
+  padding: 2.5rem;
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.audio-player-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--orange-dark));
+}
+
+    .audio-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  color: var(--orange);
+  margin-bottom: 0.3rem;
+}
+
+.audio-sublabel {
+  font-size: 0.8rem;
+  color: #555;               /* ← antes era var(--gray) que es claro, ahora oscuro */
+  letter-spacing: 0.05em;
+  margin-bottom: 1.5rem;
+}
+
+    audio {
+      width: 100%;
+      height: 48px;
+      outline: none;
+    }
+          /* Fondo del panel interno — funciona en Chrome y Edge */
+      audio::-webkit-media-controls-panel {
+        background: var(--orange);
+      }
+
+      /* Iconos en negro para contrastar con el naranja */
+      audio::-webkit-media-controls-play-button,
+      audio::-webkit-media-controls-mute-button {
+        filter: invert(0%);
+      }
+
+      /* Barra de progreso — el riel */
+      audio::-webkit-media-controls-timeline {
+        filter: brightness(0.3);
+      }
+    audio::-webkit-media-controls-panel { background: var(--dark); }
+
+    /* ===== TEAM ===== */
+    .team-section { background: var(--black); }
+
+    .team-grid {
+      grid-template-columns: repeat(2, 1fr);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .team-card {
+      background: var(--dark);
+      padding: 2rem;
+      border-bottom: 3px solid var(--orange);
+      transition: transform 0.3s;
+    }
+
+    .team-card:hover { transform: translateY(-6px); }
+
+    .team-initial {
+      width: 64px;
+      height: 64px;
+      background: var(--orange);
+      color: var(--black);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .team-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+
+    .team-role {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1rem;
+    }
+
+    .team-bio {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .team-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange);
+      text-decoration: none;
+      border: 1px solid rgba(247,147,30,0.4);
+      padding: 0.5rem 1rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .team-download:hover { background: var(--orange); color: var(--black); }
+
+    /* ===== CUSTOM AUDIO PLAYER ===== */
+    .custom-player {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #111;
+      border: 1px solid rgba(247,147,30,0.25);
+      padding: 1rem 1.2rem;
+      border-radius: 4px;
+      margin-top: 1rem;
+    }
+
+    .play-btn {
+      background: var(--orange);
+      color: var(--black);
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .play-btn:hover { background: var(--orange-light); transform: scale(1.08); }
+
+    .time-current, .time-total {
+      color: var(--white);
+      font-size: 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      flex-shrink: 0;
+      min-width: 38px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 99px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--orange);
+      border-radius: 99px;
+      pointer-events: none;
+      transition: width 0.1s linear;
+    }
+
+    .vol-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .vol-slider {
+      width: 70px;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+
+    /* ===== BROADCAST ===== */
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--black);
+      border-top: 1px solid rgba(247,147,30,0.15);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-logo span { color: var(--orange); }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-top: 0.5rem;
+    }
+
+    /* ===== DIVIDER ===== */
+    .orange-divider {
+      width: 60px;
+      height: 3px;
+      background: var(--orange);
+      margin: 1.5rem 0;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .team-grid { grid-template-columns: 1fr; }
+      .broadcast-grid { grid-template-columns: 1fr; }
+      .about-stat-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VISIT COUNTER -->
+  <div class="visit-counter">
+    👁 Visitas: <span id="visitCount">—</span>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg"></div>
+
+    <!-- Soundwave bars -->
+    <div class="hero-waves" id="heroWaves"></div>
+
+    <!-- Logo SVG inline (Sonando Fuerte style) -->
+    <div class="hero-logo">
+      <img src="Logo_wipe_bg.png" alt="Sonando Fuerte Logo">
+    </div>
+
+    <p class="hero-eyebrow">Programa Radial</p>
+    <h1 class="hero-title">Sonando<br><span>Fuerte</span></h1>
+    <p class="hero-subtitle">Buscando Tu Mejor Versión</p>
+
+    <div class="hero-cta">
+      <a href="#nosotros" class="btn-primary">Conoce el programa</a>
+    </div>
+  </section>
+
+  <!-- ===== QUOTE BAND ===== -->
+  <div class="quote-band">
+    <blockquote>
+      "SF es un concepto que representa la vibración alta — para contar con una actitud positiva en la vida, sin olvidarnos que todos somos capaces de lograr lo que nos propongamos."
+    </blockquote>
+  </div>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="nosotros">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p class="section-label">Nuestra Historia</p>
+          <h2 class="section-title">¿Qué es<br><span style="color:var(--orange)">Sonando Fuerte?</span></h2>
+          <div class="orange-divider"></div>
+          <p>SF nace desde el desconsuelo y desesperación de vivir una experiencia tan traumatizante como enfrentar una pérdida, buscando un lugar de refugio y encontrándolo en el tiempo pasado, cuando la música se encargaba con su energía de alimentar la <strong>alegría y esperanza</strong>.</p>
+          <p>SF aporta compañía alegre, dinámica, una interacción capaz de conectar con Gente común y corriente de 35 a 60 años, con ganas de reenergizar sus días con la música de aquellos años que marcaron su entusiasmo, alegría y juventud.</p>
+          <p>Se emitió por primera vez el <strong>5 de Marzo del 2022</strong>, naciendo principalmente por la necesidad constante de motivar a la ciudadanía a pensar y actuar de manera positiva en tiempos de dificultad.</p>
+          <p>Conducido por <strong>Pablo Carquín y Patricio Vergara</strong>, llega un programa pensado para quienes quieren conectar con su mejor versión. Una propuesta que viene a reforzar la nueva etapa de FM PLUS, acompañando a los oyentes de Santiago con un contenido diferente y cercano.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VIDEO ===== -->
+  <section class="video-section" id="video">
+    <div class="container-narrow">
+      <div class="video-wrap reveal">
+        <p class="section-label" style="text-align:center">Presentación oficial</p>
+        <h2 class="section-title" style="text-align:center">Los <span style="color:var(--orange)">Protagonistas</span></h2>
+        <p style="text-align:center; color:var(--gray); font-size:0.9rem; margin-bottom:2rem;">Conoce a quienes están detrás de Sonando Fuerte</p>
+        <div class="video-frame" style="display:flex; align-items:center; justify-content:center; background:#111; border: 2px solid rgba(247,147,30,0.3);">
+  <a href="https://youtube.com/shorts/JwtdOPRGqU0" target="_blank"
+     style="display:flex; flex-direction:column; align-items:center; gap:1rem; text-decoration:none;">
+    <div style="width:70px; height:70px; background:var(--orange); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem;">
+      ▶
+    </div>
+    <span style="color:var(--white); font-family:'DM Sans',sans-serif; font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase;">
+      Ver presentación en YouTube
+    </span>
+  </a>
+</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AUDIO ===== -->
+  <section class="audio-section" id="demo">
+    <div class="container-narrow">
+      <div class="reveal" style="text-align:center; margin-bottom:2.5rem;">
+        <p class="section-label">Escucha ahora</p>
+        <h2 class="section-title">Demo del <span style="color:var(--orange)">Programa</span></h2>
+        <p style="color:var(--gray); font-size:0.9rem;">Capítulo piloto para FM Plus </p>
+      </div>
+      <div class="audio-player-wrap reveal">
+        <div class="audio-label">🎙 Sonando Fuerte — Demo Oficial</div>
+        <div class="audio-sublabel">Versión preliminar sujeta a modificaciones</div>
+
+        <audio id="sfAudio">
+          <source src="DEMO_AUDIO.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="custom-player">
+          <button class="play-btn" id="playBtn">&#9654;</button>
+          <span class="time-current" id="timeCurrent">0:00</span>
+          <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="time-total" id="timeTotal">0:00</span>
+          <button class="vol-btn" id="volBtn">🔊</button>
+          <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TEAM ===== -->
+  <section class="team-section" id="equipo">
+    <div class="container">
+      <div class="reveal" style="text-align:center; margin-bottom:1rem;">
+        <p class="section-label">Quiénes Somos</p>
+        <h2 class="section-title">El <span style="color:var(--orange)">Equipo</span></h2>
+      </div>
+      <div class="team-grid">
+        <div class="team-card reveal">
+          <div class="team-initial">PC</div>
+          <div class="team-name">Pablo Carquín</div>
+          <div class="team-role">Fundador · Productor · Conductor</div>
+          <p class="team-bio">Productor de eventos y creador de Sonando Fuerte. Visionario que transformó una experiencia personal dolorosa en un proyecto radial de alto impacto que alcanzó cientos de emisiones y cobertura televisiva.</p>
+          <a class="team-download" href="CV_Pablo_Carquin_2026.docx" download>
+            ⬇ Descargar CV
+          </a>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-initial">PV</div>
+          <div class="team-name">Patricio Vergara</div>
+          <div class="team-role">Periodista · Conductor</div>
+          <p class="team-bio">Periodista de larga trayectoria que se une a la nueva etapa de Sonando Fuerte. Su experiencia profesional complementa el espíritu del programa, aportando rigor y conexión con la audiencia.</p>
+          <a class="team-download" href="CV_Patricio_Vergara_2026.docx" download>
+            ⬇ Descargar CV
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BROADCAST ===== -->
+
+
+  <!-- ===== SPONSOR CTA ===== -->
+  <div style="background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%); padding: 5rem 1.5rem; text-align:center;">
+    <div class="container-narrow">
+      <p style="font-family:'DM Sans',sans-serif; font-size:0.75rem; letter-spacing:0.4em; text-transform:uppercase; color:rgba(0,0,0,0.6); margin-bottom:1rem;">Oportunidad de patrocinio</p>
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,6vw,4rem); color:var(--black); line-height:1; margin-bottom:1.2rem;">¿Quieres auspiciar<br>Sonando Fuerte?</h2>
+      <p style="color:rgba(0,0,0,0.7); font-size:1rem; line-height:1.7; max-width:550px; margin:0 auto 2rem;">Únete a un programa que conecta con miles de oyentes en la Región Metropolitana. Tu marca, junto a una propuesta radial positiva, energética y con identidad propia.</p>
+     <a href="https://wa.me/56992518035" target="_blank" class="btn-primary" style="background:var(--black); color:var(--orange);">Contáctanos ahora</a>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-logo">SONANDO <span>FUERTE</span></div>
+    <p>Buscando Tu Mejor Versión · Santiago, Chile</p>
+    <p style="margin-top:0.5rem;">© 2022–2026 Sonando Fuerte. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    // ===== SOUNDWAVE HERO BARS =====
+    const wavesContainer = document.getElementById('heroWaves');
+    for (let i = 0; i < 80; i++) {
+      const bar = document.createElement('div');
+      bar.classList.add('wave-bar');
+      const h = Math.random() * 80 + 15;
+      bar.style.height = h + 'px';
+      bar.style.animationDelay = (Math.random() * 1.4) + 's';
+      bar.style.animationDuration = (1.0 + Math.random() * 0.8) + 's';
+      wavesContainer.appendChild(bar);
+    }
+
+    // ===== VISIT COUNTER =====
+    let visits = parseInt(localStorage.getItem('sf_visits') || '0') + 1;
+    localStorage.setItem('sf_visits', visits);
+    document.getElementById('visitCount').textContent = visits.toLocaleString('es-CL');
+
+    // ===== SCROLL REVEAL =====
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+    // ===== CUSTOM AUDIO PLAYER =====
+    const audio = document.getElementById('sfAudio');
+    const playBtn = document.getElementById('playBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressBar = document.getElementById('progressBar');
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
+    const volSlider = document.getElementById('volSlider');
+    const volBtn = document.getElementById('volBtn');
+
+    function fmtTime(s) {
+      const m = Math.floor(s / 60);
+      return m + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) { audio.play(); playBtn.innerHTML = '&#9646;&#9646;'; }
+      else { audio.pause(); playBtn.innerHTML = '&#9654;'; }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = (audio.currentTime / audio.duration) * 100 || 0;
+      progressFill.style.width = pct + '%';
+      timeCurrent.textContent = fmtTime(audio.currentTime);
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      timeTotal.textContent = fmtTime(audio.duration);
+    });
+
+    audio.addEventListener('ended', () => { playBtn.innerHTML = '&#9654;'; });
+
+    progressBar.addEventListener('click', (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+    });
+
+    volSlider.addEventListener('input', () => { audio.volume = volSlider.value; });
+
+    volBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      volBtn.textContent = audio.muted ? '🔇' : '🔊';
+    });
+
+  </script>
+</body>
+</html>
